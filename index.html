@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RKD TALK PRO - WhatsApp Style</title>
+    <title>RKD TALK PRO - Final Version</title>
     <style>
         * {
             margin: 0;
@@ -34,9 +35,13 @@
             align-items: center;
             gap: 12px;
         }
+        .profile-container {
+            position: relative;
+            cursor: pointer;
+        }
         .profile-pic {
-            width: 40px;
-            height: 40px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             background-color: #ffffff;
             color: #00a884;
@@ -44,7 +49,12 @@
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            font-size: 18px;
+            font-size: 16px;
+            object-fit: cover;
+            border: 2px solid #e2fef2;
+        }
+        #upload-photo {
+            display: none;
         }
         .header-info h2 {
             font-size: 16px;
@@ -138,7 +148,12 @@
     <!-- WhatsApp Header -->
     <div class="whatsapp-header">
         <div class="header-left">
-            <div class="profile-pic">RKD</div>
+            <label for="upload-photo" class="profile-container" title="Click to change profile picture">
+                <img id="profile-img" src="" alt="RKD" class="profile-pic" style="display: none;">
+                <div id="profile-initials" class="profile-pic">RKD</div>
+            </label>
+            <input type="file" id="upload-photo" accept="image/*" onchange="previewImage(event)">
+
             <div class="header-info">
                 <h2>RKD TALK PRO</h2>
                 <p>online</p>
@@ -152,23 +167,90 @@
     </div>
 
     <!-- Chat Messages -->
-    <div class="chat-container">
+    <div class="chat-container" id="chat-box">
         <div class="message incoming">
             Welcome to RKD Talk Pro! Developed by Rana Khudian da. 🚀
             <span class="msg-time">10:14 AM</span>
-        </div>
-        <div class="message outgoing">
-            App ka design ab bilkul real WhatsApp jaisa ho gaya hai! 🔥
-            <span class="msg-time">10:15 AM</span>
         </div>
     </div>
 
     <!-- Bottom Input Box -->
     <div class="chat-footer">
         <span>📎</span>
-        <input type="text" placeholder="Type a message">
-        <button class="send-btn">➤</button>
+        <input type="text" id="msg-input" placeholder="Type a message" onkeypress="checkEnter(event)">
+        <button class="send-btn" onclick="sendMessage()">➤</button>
     </div>
 
+    <script>
+        // Profile Picture Upload
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function(){
+                const output = document.getElementById('profile-img');
+                const initials = document.getElementById('profile-initials');
+                output.src = reader.result;
+                output.style.display = 'block';
+                initials.style.display = 'none';
+                localStorage.setItem('rkd_profile_pic', reader.result);
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        // Load saved profile picture and chats on startup
+        window.onload = function() {
+            const savedPic = localStorage.getItem('rkd_profile_pic');
+            if(savedPic) {
+                const output = document.getElementById('profile-img');
+                const initials = document.getElementById('profile-initials');
+                output.src = savedPic;
+                output.style.display = 'block';
+                initials.style.display = 'none';
+            }
+
+            const savedChats = localStorage.getItem('rkd_chats');
+            if(savedChats) {
+                document.getElementById('chat-box').innerHTML = savedChats;
+            }
+            scrollToBottom();
+        }
+
+        // Send Message Function
+        function sendMessage() {
+            const input = document.getElementById('msg-input');
+            const chatContainer = document.getElementById('chat-box');
+            
+            if(input.value.trim() !== '') {
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'message outgoing';
+                msgDiv.innerHTML = `${escapeHTML(input.value)} <span class="msg-time">${time}</span>`;
+                
+                chatContainer.appendChild(msgDiv);
+                input.value = '';
+                
+                // Save to LocalStorage
+                localStorage.setItem('rkd_chats', chatContainer.innerHTML);
+                scrollToBottom();
+            }
+        }
+
+        function checkEnter(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function scrollToBottom() {
+            const chatContainer = document.getElementById('chat-box');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+    </script>
 </body>
 </html>
