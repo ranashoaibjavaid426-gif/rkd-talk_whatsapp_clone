@@ -1,450 +1,174 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RKD TALK PRO - WhatsApp Clone</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  body { background-color: #111b21; color: #e9edef; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
-  
-  .app-container { width: 100%; max-width: 450px; height: 100vh; background-color: #0b141a; display: flex; flex-direction: column; position: relative; border-left: 1px solid #222e35; border-right: 1px solid #222e35; }
-  
-  /* Login Screen */
-  #login-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #111b21; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; z-index: 50; text-align: center; }
-  #login-screen h1 { color: #00a884; font-size: 26px; margin-bottom: 10px; }
-  #login-screen p { color: #8696a0; font-size: 14px; margin-bottom: 25px; }
-  #login-screen input { width: 100%; padding: 12px 16px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #222e35; background: #202c33; color: #fff; font-size: 16px; outline: none; }
-  #login-screen button { width: 100%; padding: 12px; background: #00a884; color: #111b21; font-weight: bold; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
-
-  /* Header */
-  .header { background-color: #202c33; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
-  .header-title { font-size: 20px; font-weight: 600; color: #00a884; letter-spacing: 0.5px; }
-  .header-icons span { margin-left: 18px; cursor: pointer; font-size: 18px; color: #aebac1; }
-  
-  /* Tabs */
-  .tabs { display: flex; background-color: #202c33; border-bottom: 1px solid #222e35; }
-  .tab { flex: 1; text-align: center; padding: 12px 0; font-size: 14px; font-weight: 600; color: #8696a0; cursor: pointer; text-transform: uppercase; border-bottom: 3px solid transparent; transition: 0.2s; }
-  .tab.active { color: #00a884; border-bottom: 3px solid #00a884; }
-  
-  /* Content Lists */
-  .content-area { flex: 1; overflow-y: auto; }
-  .list-item { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid #182229; cursor: pointer; transition: background 0.2s; }
-  .list-item:hover { background-color: #202c33; }
-  .avatar { width: 48px; height: 48px; border-radius: 50%; background-color: #00a884; color: #111b21; font-weight: bold; font-size: 18px; display: flex; justify-content: center; align-items: center; margin-right: 14px; flex-shrink: 0; position: relative; }
-  .online-dot { width: 12px; height: 12px; background-color: #00a884; border: 2px solid #0b141a; border-radius: 50%; position: absolute; bottom: 1px; right: 1px; }
-  .item-info { flex: 1; overflow: hidden; }
-  .item-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
-  .item-name { font-size: 16px; font-weight: 500; color: #e9edef; }
-  .item-time { font-size: 12px; color: #8696a0; }
-  .item-sub { font-size: 14px; color: #8696a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
-  .call-actions { display: flex; gap: 15px; color: #00a884; font-size: 18px; }
-  
-  /* Status Section */
-  .status-ring { border: 2px solid #00a884; padding: 2px; border-radius: 50%; margin-right: 14px; }
-  .status-ring .avatar { margin-right: 0; }
-  
-  /* Chat Window Overlay */
-  .chat-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #0b141a; display: none; flex-direction: column; z-index: 10; }
-  .chat-header { background-color: #202c33; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
-  .chat-user { display: flex; align-items: center; gap: 10px; }
-  .back-btn { font-size: 20px; cursor: pointer; color: #e9edef; margin-right: 4px; }
-  .chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background-image: radial-gradient(#182229 1px, transparent 1px); background-size: 20px 20px; }
-  .msg { max-width: 78%; padding: 8px 12px; border-radius: 8px; font-size: 14.5px; line-height: 1.4; position: relative; word-wrap: break-word; }
-  .msg.sent { align-self: flex-end; background-color: #005c4b; color: #e9edef; border-top-right-radius: 0; }
-  .msg.received { align-self: flex-start; background-color: #202c33; color: #e9edef; border-top-left-radius: 0; }
-  .msg-meta { font-size: 10px; color: #8696a0; text-align: right; margin-top: 4px; display: flex; justify-content: flex-end; align-items: center; gap: 3px; }
-  .ticks { color: #53bdeb; font-weight: bold; }
-  
-  /* Chat Input & Emoji Box */
-  .chat-input-area { background-color: #202c33; padding: 8px 12px; display: flex; align-items: center; gap: 8px; position: relative; }
-  .chat-input-area input { flex: 1; background-color: #2a3942; border: none; padding: 10px 14px; border-radius: 20px; color: #e9edef; font-size: 15px; outline: none; }
-  .icon-btn { width: 38px; height: 38px; border-radius: 50%; background: transparent; color: #8696a0; border: none; font-size: 20px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
-  .icon-btn.send { background-color: #00a884; color: #111b21; }
-  
-  .emoji-picker { position: absolute; bottom: 65px; left: 10px; background: #202c33; border: 1px solid #2a3942; padding: 10px; border-radius: 10px; display: none; grid-template-columns: repeat(5, 1fr); gap: 8px; z-index: 15; }
-  .emoji-item { font-size: 20px; cursor: pointer; text-align: center; padding: 4px; border-radius: 4px; }
-  .emoji-item:hover { background: #2a3942; }
-
-  /* Calling Screen Overlay */
-  .call-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, #1f2c34 0%, #0b141a 100%); display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 40px 20px; z-index: 20; }
-  .call-top { text-align: center; margin-top: 20px; }
-  .call-type-badge { font-size: 12px; color: #00a884; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
-  .call-name { font-size: 26px; font-weight: 600; margin-bottom: 6px; }
-  .call-status { font-size: 15px; color: #8696a0; }
-  .call-avatar-large { width: 120px; height: 120px; border-radius: 50%; background-color: #00a884; color: #111b21; font-size: 42px; font-weight: bold; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 0 15px rgba(0, 168, 132, 0.1); }
-  
-  .video-container { width: 100%; height: 60%; background-color: #000; border-radius: 12px; position: relative; overflow: hidden; display: none; }
-  #localVideo { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-  .video-label { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 6px; font-size: 12px; }
-  
-  .call-controls { display: flex; gap: 22px; background-color: #202c33; padding: 14px 26px; border-radius: 35px; }
-  .ctrl-btn { width: 50px; height: 50px; border-radius: 50%; border: none; background-color: #2a3942; color: #e9edef; font-size: 20px; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
-  .ctrl-btn.active { background-color: #e9edef; color: #111b21; }
-  .ctrl-btn.end-call { background-color: #ea0038; color: #fff; }
-  
-  .fab { position: absolute; bottom: 20px; right: 20px; width: 56px; height: 56px; border-radius: 50%; background-color: #00a884; color: #111b21; font-size: 24px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.4); cursor: pointer; display: flex; justify-content: center; align-items: center; }
-
-  .modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; z-index: 30; }
-  .modal-box { background: #202c33; padding: 20px; border-radius: 12px; width: 85%; }
-  .modal-box h3 { margin-bottom: 12px; color: #00a884; }
-  .modal-box input { width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #2a3942; background: #111b21; color: #fff; outline: none; }
-  .modal-btns { display: flex; justify-content: flex-end; gap: 10px; }
-  .modal-btns button { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
-  .btn-cancel { background: #2a3942; color: #e9edef; }
-  .btn-save { background: #00a884; color: #111b21; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RKD TALK PRO - WhatsApp Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #121b22;
+            color: #e9edef;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        /* WhatsApp Header */
+        .whatsapp-header {
+            background-color: #00a884;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            color: #00a884;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .header-info h2 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .header-info p {
+            font-size: 12px;
+            color: #e2fef2;
+        }
+        .header-icons {
+            display: flex;
+            gap: 20px;
+            font-size: 18px;
+        }
+        /* Chat Area */
+        .chat-container {
+            flex: 1;
+            background-color: #0b141a;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            max-width: 75%;
+            padding: 8px 12px;
+            border-radius: 7.5px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+        }
+        .incoming {
+            background-color: #202c33;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+        }
+        .outgoing {
+            background-color: #005c4b;
+            align-self: flex-end;
+            border-top-right-radius: 0;
+        }
+        .msg-time {
+            font-size: 10px;
+            color: #8696a0;
+            float: right;
+            margin-top: 4px;
+            margin-left: 8px;
+        }
+        /* Footer Input Box */
+        .chat-footer {
+            background-color: #202c33;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-footer input {
+            flex: 1;
+            background-color: #2a3942;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+        .chat-footer input::placeholder {
+            color: #8696a0;
+        }
+        .send-btn {
+            background-color: #00a884;
+            color: white;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+        }
+    </style>
 </head>
 <body>
 
-<div class="app-container">
-  <!-- WhatsApp Login Screen -->
-  <div id="login-screen">
-    <h1>RKD TALK PRO</h1>
-    <p>Verify your phone number & set profile</p>
-    <input type="text" id="user-name-input" placeholder="Your Name (e.g. Rana Khudian)">
-    <input type="text" id="user-phone-input" placeholder="Phone Number (e.g. 0300-1234567)">
-    <button onclick="completeLogin()">Agree and Continue</button>
-  </div>
-
-  <!-- Main Header -->
-  <div class="header">
-    <div class="header-title">RKD TALK</div>
-    <div class="header-icons">
-      <span onclick="openAddContact()" title="New Chat">💬</span>
-      <span onclick="alert('Firebase & End-to-End Encrypted Active')" title="Info">⋮</span>
-    </div>
-  </div>
-
-  <!-- Navigation Tabs -->
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('chats', this)">Chats</div>
-    <div class="tab" onclick="switchTab('status', this)">Status</div>
-    <div class="tab" onclick="switchTab('calls', this)">Calls</div>
-  </div>
-
-  <!-- Tab 1: Chats List -->
-  <div id="chats-view" class="content-area"></div>
-
-  <!-- Tab 2: Status View -->
-  <div id="status-view" class="content-area" style="display:none;">
-    <div class="list-item" onclick="addMyStatus()">
-      <div class="avatar" style="background:#2a3942; color:#00a884;">+</div>
-      <div class="item-info">
-        <div class="item-name">My Status</div>
-        <div class="item-sub" id="my-status-text">Tap to add status update</div>
-      </div>
-    </div>
-    <div style="padding: 10px 16px; font-size: 12px; color: #8696a0; font-weight: 600;">RECENT UPDATES</div>
-    <div class="list-item" onclick="alert('Rana Javaid Status: Alhamdulillah online!')">
-      <div class="status-ring"><div class="avatar">RJ</div></div>
-      <div class="item-info">
-        <div class="item-name">Rana Javaid</div>
-        <div class="item-sub">Today, 8:45 AM</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tab 3: Calls Log -->
-  <div id="calls-view" class="content-area" style="display:none;"></div>
-
-  <button class="fab" onclick="openAddContact()">+</button>
-
-  <!-- Chat Screen -->
-  <div id="chat-screen" class="chat-screen">
-    <div class="chat-header">
-      <div class="chat-user">
-        <span class="back-btn" onclick="closeChat()">←</span>
-        <div class="avatar" id="chat-avatar" style="width:38px; height:38px; font-size:15px;">R</div>
-        <div>
-          <div id="chat-name" style="font-weight:600; font-size:15px;">User</div>
-          <div id="chat-status" style="font-size:12px; color:#00a884;">online</div>
-        </div>
-      </div>
-      <div class="call-actions">
-        <span onclick="startCall('video')" title="Video Call">📹</span>
-        <span onclick="startCall('audio')" title="Voice Call">📞</span>
-      </div>
-    </div>
-    <div class="chat-messages" id="chat-messages"></div>
-    
-    <!-- Emoji Picker Box -->
-    <div class="emoji-picker" id="emoji-picker">
-      <span class="emoji-item" onclick="addEmoji('😊')">😊</span>
-      <span class="emoji-item" onclick="addEmoji('🔥')">🔥</span>
-      <span class="emoji-item" onclick="addEmoji('👍')">👍</span>
-      <span class="emoji-item" onclick="addEmoji('❤️')">❤️</span>
-      <span class="emoji-item" onclick="addEmoji('😎')">😎</span>
-      <span class="emoji-item" onclick="addEmoji('🚀')">🚀</span>
-      <span class="emoji-item" onclick="addEmoji('💪')">💪</span>
-      <span class="emoji-item" onclick="addEmoji('✨')">✨</span>
-      <span class="emoji-item" onclick="addEmoji('👑')">👑</span>
-      <span class="emoji-item" onclick="addEmoji('🙏')">🙏</span>
-    </div>
-
-    <div class="chat-input-area">
-      <button class="icon-btn" onclick="toggleEmojiPicker()">😊</button>
-      <input type="text" id="msg-input" placeholder="Message" onkeypress="if(event.key==='Enter') sendMessage()">
-      <button class="icon-btn" onclick="recordVoiceNote()">🎤</button>
-      <button class="icon-btn send" onclick="sendMessage()">➤</button>
-    </div>
-  </div>
-
-  <!-- Calling Screen -->
-  <div id="call-screen" class="call-screen">
-    <div class="call-top">
-      <div class="call-type-badge" id="call-type-label">🔒 End-to-End Encrypted Voice Call</div>
-      <div class="call-name" id="call-user-name">User</div>
-      <div class="call-status" id="call-timer">Ringing...</div>
-    </div>
-
-    <div class="call-avatar-large" id="call-avatar">R</div>
-
-    <div class="video-container" id="video-box">
-      <video id="localVideo" autoplay playsinline muted></video>
-      <div class="video-label">You (Live Camera)</div>
-    </div>
-
-    <div class="call-controls">
-      <button class="ctrl-btn" id="btn-mute" onclick="toggleMute()" title="Mute">🎤</button>
-      <button class="ctrl-btn" id="btn-speaker" onclick="toggleSpeaker()" title="Speaker">🔊</button>
-      <button class="ctrl-btn" id="btn-cam" onclick="toggleCamera()" title="Camera">📷</button>
-      <button class="ctrl-btn end-call" onclick="endCall()" title="End Call">📵</button>
-    </div>
-  </div>
-
-  <!-- Modal -->
-  <div id="contact-modal" class="modal">
-    <div class="modal-box">
-      <h3>Add New Contact</h3>
-      <input type="text" id="new-contact-name" placeholder="Enter Name">
-      <div class="modal-btns">
-        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-        <button class="btn-save" onclick="saveContact()">Save</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-  let myProfile = { name: "Rana Khudian", phone: "" };
-  let contacts = [
-    { id: 1, name: "Rana Javaid", initials: "RJ", color: "#00a884", online: true, messages: [
-      { text: "Assalam-o-Alaikum! Kahan ho?", type: "received", time: "9:10 AM" }
-    ]},
-    { id: 2, name: "Rana Shoaib", initials: "RS", color: "#53bdeb", online: true, messages: [
-      { text: "Bhai app zabardast ban gayi hai! 🔥", type: "received", time: "8:30 AM" }
-    ]}
-  ];
-
-  let callLogs = [
-    { name: "Rana Javaid", type: "video", direction: "Incoming", time: "Today, 9:05 AM" }
-  ];
-
-  let currentChatUser = null;
-  let callInterval = null;
-  let callSeconds = 0;
-  let localStream = null;
-  let isMuted = false;
-  let isSpeaker = false;
-
-  function completeLogin() {
-    const name = document.getElementById('user-name-input').value.trim();
-    const phone = document.getElementById('user-phone-input').value.trim();
-    if(!name || !phone) {
-      alert("Please enter both name and phone number.");
-      return;
-    }
-    myProfile.name = name;
-    myProfile.phone = phone;
-    document.getElementById('login-screen').style.display = 'none';
-    renderChats();
-    renderCalls();
-  }
-
-  function renderChats() {
-    const container = document.getElementById('chats-view');
-    container.innerHTML = '';
-    contacts.forEach(c => {
-      const lastMsg = c.messages[c.messages.length - 1];
-      container.innerHTML += `
-        <div class="list-item" onclick="openChat(${c.id})">
-          <div class="avatar" style="background:${c.color}">
-            ${c.initials}
-            ${c.online ? '<div class="online-dot"></div>' : ''}
-          </div>
-          <div class="item-info">
-            <div class="item-top">
-              <div class="item-name">${c.name}</div>
-              <div class="item-time">${lastMsg ? lastMsg.time : ''}</div>
+    <!-- WhatsApp Header -->
+    <div class="whatsapp-header">
+        <div class="header-left">
+            <div class="profile-pic">RKD</div>
+            <div class="header-info">
+                <h2>RKD TALK PRO</h2>
+                <p>online</p>
             </div>
-            <div class="item-sub">
-              ${lastMsg && lastMsg.type === 'sent' ? '<span class="ticks">✓✓</span>' : ''}
-              ${lastMsg ? lastMsg.text : 'Tap to chat'}
-            </div>
-          </div>
         </div>
-      `;
-    });
-  }
-
-  function renderCalls() {
-    const container = document.getElementById('calls-view');
-    container.innerHTML = '';
-    callLogs.forEach(log => {
-      container.innerHTML += `
-        <div class="list-item">
-          <div class="avatar" style="background:#2a3942; color:#00a884;">${log.name.substring(0,2).toUpperCase()}</div>
-          <div class="item-info">
-            <div class="item-name">${log.name}</div>
-            <div class="item-sub">${log.direction === 'Incoming' ? '↙️' : '↗️'} ${log.time}</div>
-          </div>
-          <div class="call-actions">
-            <span onclick="startCall('${log.type}')">${log.type === 'video' ? '📹' : '📞'}</span>
-          </div>
+        <div class="header-icons">
+            <span>📹</span>
+            <span>📞</span>
+            <span>⋮</span>
         </div>
-      `;
-    });
-  }
+    </div>
 
-  function switchTab(tabName, el) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
-    document.getElementById('chats-view').style.display = tabName === 'chats' ? 'block' : 'none';
-    document.getElementById('status-view').style.display = tabName === 'status' ? 'block' : 'none';
-    document.getElementById('calls-view').style.display = tabName === 'calls' ? 'block' : 'none';
-  }
-
-  function openChat(id) {
-    currentChatUser = contacts.find(c => c.id === id);
-    document.getElementById('chat-name').innerText = currentChatUser.name;
-    document.getElementById('chat-avatar').innerText = currentChatUser.initials;
-    document.getElementById('chat-avatar').style.background = currentChatUser.color;
-    document.getElementById('chat-screen').style.display = 'flex';
-    renderMessages();
-  }
-
-  function closeChat() {
-    document.getElementById('chat-screen').style.display = 'none';
-    renderChats();
-  }
-
-  function renderMessages() {
-    const box = document.getElementById('chat-messages');
-    box.innerHTML = '';
-    currentChatUser.messages.forEach(m => {
-      box.innerHTML += `
-        <div class="msg ${m.type}">
-          <div>${m.text}</div>
-          <div class="msg-meta">${m.time} ${m.type === 'sent' ? '<span class="ticks">✓✓</span>' : ''}</div>
+    <!-- Chat Messages -->
+    <div class="chat-container">
+        <div class="message incoming">
+            Welcome to RKD Talk Pro! Developed by Rana Khudian da. 🚀
+            <span class="msg-time">10:14 AM</span>
         </div>
-      `;
-    });
-    box.scrollTop = box.scrollHeight;
-  }
+        <div class="message outgoing">
+            App ka design ab bilkul real WhatsApp jaisa ho gaya hai! 🔥
+            <span class="msg-time">10:15 AM</span>
+        </div>
+    </div>
 
-  function sendMessage() {
-    const input = document.getElementById('msg-input');
-    const text = input.value.trim();
-    if (!text) return;
+    <!-- Bottom Input Box -->
+    <div class="chat-footer">
+        <span>📎</span>
+        <input type="text" placeholder="Type a message">
+        <button class="send-btn">➤</button>
+    </div>
 
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    currentChatUser.messages.push({ text, type: 'sent', time: now });
-    input.value = '';
-    renderMessages();
-  }
-
-  function toggleEmojiPicker() {
-    const picker = document.getElementById('emoji-picker');
-    picker.style.display = picker.style.display === 'grid' ? 'none' : 'grid';
-  }
-
-  function addEmoji(emoji) {
-    document.getElementById('msg-input').value += emoji;
-    document.getElementById('emoji-picker').style.display = 'none';
-  }
-
-  function recordVoiceNote() {
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    currentChatUser.messages.push({ text: "🎤 Voice Message (0:05)", type: "sent", time: now });
-    renderMessages();
-  }
-
-  async function startCall(type) {
-    const screen = document.getElementById('call-screen');
-    document.getElementById('call-user-name').innerText = currentChatUser.name;
-    document.getElementById('call-avatar').innerText = currentChatUser.initials;
-    document.getElementById('call-timer').innerText = 'Ringing...';
-    screen.style.display = 'flex';
-
-    if (type === 'video') {
-      document.getElementById('call-type-label').innerText = '🔒 End-to-End Encrypted Video Call';
-      document.getElementById('call-avatar').style.display = 'none';
-      document.getElementById('video-box').style.display = 'block';
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        document.getElementById('localVideo').srcObject = localStream;
-      } catch (e) {
-        alert("Camera permission required.");
-      }
-    } else {
-      document.getElementById('call-type-label').innerText = '🔒 End-to-End Encrypted Voice Call';
-      document.getElementById('call-avatar').style.display = 'flex';
-      document.getElementById('video-box').style.display = 'none';
-    }
-
-    setTimeout(() => {
-      callSeconds = 0;
-      callInterval = setInterval(() => {
-        callSeconds++;
-        const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-        const secs = String(callSeconds % 60).padStart(2, '0');
-        document.getElementById('call-timer').innerText = `${mins}:${secs}`;
-      }, 1000);
-    }, 2000);
-  }
-
-  function endCall() {
-    clearInterval(callInterval);
-    if (localStream) {
-      localStream.getTracks().forEach(t => t.stop());
-      localStream = null;
-    }
-    document.getElementById('call-screen').style.display = 'none';
-  }
-
-  function toggleMute() {
-    isMuted = !isMuted;
-    document.getElementById('btn-mute').classList.toggle('active', isMuted);
-  }
-
-  function toggleSpeaker() {
-    isSpeaker = !isSpeaker;
-    document.getElementById('btn-speaker').classList.toggle('active', isSpeaker);
-  }
-
-  function toggleCamera() {
-    if (localStream && localStream.getVideoTracks().length > 0) {
-      const track = localStream.getVideoTracks()[0];
-      track.enabled = !track.enabled;
-    }
-  }
-
-  function addMyStatus() {
-    const status = prompt("Apna Status likhein:");
-    if (status) document.getElementById('my-status-text').innerText = status;
-  }
-
-  function openAddContact() { document.getElementById('contact-modal').style.display = 'flex'; }
-  function closeModal() { document.getElementById('contact-modal').style.display = 'none'; }
-  function saveContact() {
-    const name = document.getElementById('new-contact-name').value.trim();
-    if (!name) return;
-    contacts.unshift({ id: Date.now(), name, initials: name.substring(0,2).toUpperCase(), color: "#00a884", online: true, messages: [] });
-    document.getElementById('new-contact-name').value = '';
-    closeModal();
-    renderChats();
-  }
-</script>
 </body>
 </html>
